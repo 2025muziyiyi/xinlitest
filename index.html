@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCL-90心理测试</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+  
+  <!-- 自定义样式 -->
+  <style>
+    :root {
+      --primary: #3A506B;
+      --secondary: #1C2541;
+      --accent: #5D7A8C;
+      --neutral: #0B132B;
+      --light-bg: #F5F7FA;
+      --dark-bg: #1C2A3A;
+      --text-dark: #2D3748;
+      --text-light: #4A5568;
+    }
+    
+    body {
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', 'system-ui', sans-serif;
+    }
+    
+    /* 全局动画定义 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+    
+    .animate-fadeOut {
+      animation: fadeOut 0.3s ease-in forwards;
+    }
+    
+    /* 进度条动画 */
+    @keyframes progress {
+      from { width: 0; }
+      to { width: var(--progress-width); }
+    }
+    
+    .progress-animation {
+      animation: progress 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    
+    /* 选项悬停效果 */
+    .option-hover {
+      transition: all 0.2s ease;
+    }
+    
+    .option-hover:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    
+    /* 选项选中动画 */
+    .option-selected {
+      animation: pulse 0.5s ease-in-out;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(58, 80, 107, 0.4); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 8px rgba(58, 80, 107, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(58, 80, 107, 0); }
+    }
+    
+    /* 雷达图样式 */
+    .radar-grid {
+      fill: rgba(255, 255, 255, 0.1);
+      stroke: #CBD5E0;
+      stroke-width: 1;
+    }
+    
+    .radar-axis {
+      stroke: #CBD5E0;
+      stroke-width: 1;
+    }
+    
+    .radar-area {
+      fill: rgba(58, 80, 107, 0.2);
+      stroke: var(--primary);
+      stroke-width: 2;
+      transition: all 0.5s ease;
+    }
+    
+    .radar-point {
+      fill: var(--primary);
+      stroke: white;
+      stroke-width: 2;
+      transition: all 0.3s ease;
+    }
+    
+    .radar-point:hover {
+      fill: var(--accent);
+      r: 6;
+    }
+    
+    .radar-label {
+      font-size: 12px;
+      fill: var(--text-light);
+      text-anchor: middle;
+      transition: all 0.3s ease;
+    }
+    
+    .radar-label:hover {
+      fill: var(--primary);
+      font-weight: bold;
+    }
+    
+    .radar-score {
+      font-size: 10px;
+      fill: var(--text-dark);
+      text-anchor: middle;
+      font-weight: bold;
+    }
+    
+    /* 评分条样式 */
+    .score-bar {
+      transition: width 1s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    
+    /* 卡片悬停效果 */
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+    
+    /* 深色按钮 */
+    .dark-button {
+      background-color: var(--dark-bg);
+      color: white;
+      transition: all 0.3s ease;
+    }
+    
+    .dark-button:hover {
+      background-color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- 顶部导航栏 -->
+  <header class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300 py-3">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center" style="background-color: var(--primary);">
+          <i class="fa fa-heart text-white"></i>
+        </div>
+        <h1 class="text-xl font-bold" style="color: var(--text-dark);">SCL-90心理测试</h1>
+      </div>
+      <nav>
+        <button id="infoBtn" class="px-3 py-2 rounded-lg transition-all" style="color: var(--text-light); background-color: rgba(58, 80, 107, 0.1);">
+          <i class="fa fa-info-circle mr-2"></i> 关于测试
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 pt-24 pb-16 min-h-screen">
+    <!-- 欢迎页面 -->
+    <section id="welcomePage" class="max-w-3xl mx-auto text-center animate-fadeIn">
+      <div class="mb-10">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full text-white mb-6 shadow-lg" style="background-color: var(--primary);">
+          <i class="fa fa-comments text-4xl"></i>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-bold mb-4" style="color: var(--text-dark);">
+          SCL-90 症状自评量表
+        </h2>
+        <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto" style="color: var(--text-light);">
+          这是一个广泛使用的心理健康自评工具，帮助您了解自己的心理状态，提供专业的分析与建议
+        </p>
+      </div>
+
+      <div class="rounded-2xl shadow-lg p-6 mb-8 text-left card-hover border" style="background-color: white; border-color: #E2E8F0;">
+        <h3 class="text-xl font-semibold mb-4 flex items-center" style="color: var(--primary);">
+          <i class="fa fa-info-circle mr-3"></i>测试说明
+        </h3>
+        <ul class="space-y-3" style="color: var(--text-light);">
+          <li class="flex items-start p-2 rounded-lg transition-colors" style="background-color: rgba(58, 80, 107, 0.05);">
+            <i class="fa fa-check-circle mt-1 mr-3" style="color: var(--primary);"></i>
+            <span>包含90个项目，评估您最近一周的心理状态</span>
+          </li>
+          <li class="flex items-start p-2 rounded-lg transition-colors" style="background-color: rgba(58, 80, 107, 0.05);">
+            <i class="fa fa-check-circle mt-1 mr-3" style="color: var(--primary);"></i>
+            <span>每个项目有5个选项，从"没有"到"严重"</span>
+          </li>
+          <li class="flex items-start p-2 rounded-lg transition-colors" style="background-color: rgba(58, 80, 107, 0.05);">
+            <i class="fa fa-check-circle mt-1 mr-3" style="color: var(--primary);"></i>
+            <span>选择答案后将自动跳转到下一题</span>
+          </li>
+          <li class="flex items-start p-2 rounded-lg transition-colors" style="background-color: rgba(58, 80, 107, 0.05);">
+            <i class="fa fa-check-circle mt-1 mr-3" style="color: var(--primary);"></i>
+            <span>完成测试后，将为您提供详细的结果分析</span>
+          </li>
+          <li class="flex items-start p-2 rounded-lg transition-colors" style="background-color: rgba(58, 80, 107, 0.05);">
+            <i class="fa fa-check-circle mt-1 mr-3" style="color: var(--primary);"></i>
+            <span class="font-medium">测试结果仅供参考，不构成诊断依据</span>
+          </li>
+        </ul>
+      </div>
+
+      <button id="startTestBtn" class="dark-button font-semibold py-4 px-10 rounded-full shadow-lg text-lg">
+        开始测试
+        <i class="fa fa-arrow-right ml-2"></i>
+      </button>
+    </section>
+
+    <!-- 测试页面 -->
+    <section id="testPage" class="max-w-3xl mx-auto hidden">
+      <!-- 进度条 -->
+      <div class="mb-8 rounded-2xl shadow-md p-6 card-hover" style="background-color: white;">
+        <div class="flex justify-between text-sm mb-3" style="color: var(--text-light);">
+          <span class="font-medium">测试进度</span>
+          <span id="progressText" class="font-semibold">1/90</span>
+        </div>
+        <div class="h-3 rounded-full overflow-hidden" style="background-color: #E2E8F0;">
+          <div id="progressBar" class="h-full rounded-full progress-animation" style="background-color: var(--primary); --progress-width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 题目卡片 -->
+      <div id="questionCard" class="rounded-2xl shadow-lg p-6 mb-8 animate-fadeIn card-hover border" style="background-color: white; border-color: #E2E8F0;">
+        <div class="flex justify-between items-start mb-6">
+          <h3 class="text-xl font-semibold" id="questionNumber" style="color: var(--text-dark);">问题 1/90</h3>
+          <span class="text-white px-4 py-2 rounded-full text-sm font-medium shadow-md" style="background-color: var(--primary);">
+            <i class="fa fa-clock-o mr-2"></i>
+            <span id="timer">00:00</span>
+          </span>
+        </div>
+
+        <div class="mb-8">
+          <p class="text-xl mb-8 font-medium" id="questionText" style="color: var(--text-dark);">头痛</p>
+
+          <div class="space-y-4" id="optionsContainer">
+            <!-- 选项将通过JS动态生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 导航按钮 -->
+      <div class="flex justify-between">
+        <button id="prevBtn" class="py-3 px-6 rounded-full shadow hover:shadow-md transform hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:-translate-y-0" style="background-color: #E2E8F0; color: var(--text-light);" disabled>
+          <i class="fa fa-arrow-left mr-2"></i> 上一题
+        </button>
+        
+        <div class="text-center text-sm hidden md:block" style="color: var(--text-light);">
+          <p>使用键盘数字键 1-5 快速选择答案</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页面 -->
+    <section id="resultPage" class="max-w-5xl mx-auto hidden">
+      <div class="text-center mb-12 animate-fadeIn">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full text-white mb-6 shadow-lg" style="background-color: var(--primary);">
+          <i class="fa fa-bar-chart text-4xl"></i>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color: var(--text-dark);">
+          测试结果分析
+        </h2>
+        <p class="text-lg" style="color: var(--text-light);">
+          以下是您的SCL-90测试结果分析，包含9个维度的详细评估与个性化建议
+        </p>
+      </div>
+
+      <!-- 总体评估 -->
+      <div class="rounded-2xl shadow-lg p-6 mb-8 animate-fadeIn card-hover" style="background-color: white; animation-delay: 0.1s;">
+        <h3 class="text-xl font-semibold mb-6 flex items-center" style="color: var(--primary);">
+          <i class="fa fa-line-chart mr-3"></i>总体评估
+        </h3>
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div class="text-center lg:text-left">
+            <p class="mb-2" style="color: var(--text-light);">您的总体心理健康指数</p>
+            <div class="text-5xl font-bold mb-4" id="totalScore" style="color: var(--text-dark);">0</div>
+            <div class="text-sm max-w-xs" style="color: var(--text-light);">
+              分数越低表示心理健康状况越好，总分范围为90-450分
+            </div>
+          </div>
+          <div class="w-full lg:w-2/3 rounded-xl p-4 border" style="background-color: #F7FAFC; border-color: #E2E8F0;">
+            <div id="radarChartContainer" class="w-full h-80">
+              <!-- 雷达图将在这里生成 -->
+              <div id="radarChart" class="w-full h-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 各因子得分 -->
+      <div class="rounded-2xl shadow-lg p-6 mb-8 animate-fadeIn card-hover" style="background-color: white; animation-delay: 0.2s;">
+        <h3 class="text-xl font-semibold mb-6 flex items-center" style="color: var(--primary);">
+          <i class="fa fa-tasks mr-3"></i>各维度得分详情
+        </h3>
+
+        <div class="space-y-8" id="factorsContainer">
+          <!-- 因子得分将通过JS动态生成 -->
+        </div>
+      </div>
+
+      <!-- 详细建议 -->
+      <div class="rounded-2xl shadow-lg p-6 mb-8 animate-fadeIn card-hover" style="background-color: white; animation-delay: 0.3s;">
+        <h3 class="text-xl font-semibold mb-6 flex items-center" style="color: var(--primary);">
+          <i class="fa fa-lightbulb-o mr-3"></i>个性化建议
+        </h3>
+        <div class="p-6 rounded-xl border-l-4" style="background-color: rgba(58, 80, 107, 0.05); border-color: var(--primary);">
+          <p class="mb-4 text-lg" id="suggestionText" style="color: var(--text-dark);">
+            根据您的测试结果，建议您保持积极的生活态度，适当运动，保持良好的作息习惯。如感到不适，建议寻求专业心理咨询师的帮助。
+          </p>
+          <div class="mt-6 p-4 rounded-lg border" style="background-color: white; border-color: #E2E8F0;">
+            <p class="text-sm flex items-start" style="color: var(--text-dark);">
+              <i class="fa fa-info-circle mr-2 mt-0.5" style="color: var(--primary);"></i>
+              <span>注意：本测试结果仅供参考，不能作为诊断依据。如有严重心理困扰，请及时寻求专业医疗帮助。</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button id="restartBtn" class="dark-button font-semibold py-3 px-8 rounded-full shadow-lg text-lg">
+          <i class="fa fa-refresh mr-2"></i> 重新测试
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 关于测试模态框 -->
+  <div id="infoModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 animate-fadeIn" style="background-color: white;">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold" style="color: var(--primary);">关于SCL-90测试</h3>
+        <button id="closeInfoBtn" class="transition-colors" style="color: var(--text-light);">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4" style="color: var(--text-light);">
+        <p>
+          SCL-90（Symptom Checklist 90）是一种广泛使用的心理健康自评量表，包含90个项目，涉及感觉、情感、思维、意识、行为直至生活习惯、人际关系、饮食睡眠等多个方面。
+        </p>
+
+        <p class="font-medium" style="color: var(--text-dark);">该量表包含9个主要维度：</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><span class="font-medium" style="color: var(--text-dark);">躯体化</span>：反映身体上的不适症状</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">强迫症状</span>：反映强迫思维和行为</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">人际关系敏感</span>：反映人际交往中的不自在和自卑感</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">抑郁</span>：反映抑郁情绪和相关症状</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">焦虑</span>：反映焦虑情绪和相关症状</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">敌对</span>：反映敌对的思想、情感和行为</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">恐怖</span>：反映恐怖症状</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">偏执</span>：反映偏执性思维</li>
+          <li><span class="font-medium" style="color: var(--text-dark);">精神病性</span>：反映精神病性症状</li>
+        </ul>
+
+        <p>每个项目按1-5级评分：1=没有，2=很轻，3=中等，4=偏重，5=严重。</p>
+
+        <div class="p-4 rounded-lg border" style="background-color: #FFF8E1; border-color: #FFD54F;">
+          <p class="text-sm" style="color: #B45309;">
+            <i class="fa fa-exclamation-triangle mr-2"></i>
+            测试结果仅供参考，不能作为诊断依据。如有严重心理困扰，请及时寻求专业医疗帮助。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="border-t py-8 mt-8" style="background-color: white; border-color: #E2E8F0;">
+    <div class="container mx-auto px-4 text-center text-sm" style="color: var(--text-light);">
+      <p>© 2023 SCL-90心理测试 | 本测试结果仅供参考，不构成诊断依据</p>
+      <p class="mt-2">如有心理困扰，请寻求专业心理咨询师帮助</p>
+    </div>
+  </footer>
+
+  <script>
+    // 定义总问题数量常量
+    const TOTAL_QUESTIONS = 90;
+
+    // SCL-90完整90题题目数据
+    const questions = [
+      // 躯体化 (12题)
+      { id: 1, text: "头痛", factor: "躯体化" },
+      { id: 2, text: "神经过敏，心中不踏实", factor: "躯体化" },
+      { id: 4, text: "头晕或晕倒", factor: "躯体化" },
+      { id: 12, text: "胸痛", factor: "躯体化" },
+      { id: 29, text: "心跳得很厉害", factor: "躯体化" },
+      { id: 30, text: "恶心或胃部不舒服", factor: "躯体化" },
+      { id: 31, text: "感到吞咽困难", factor: "躯体化" },
+      { id: 32, text: "呼吸困难", factor: "躯体化" },
+      { id: 33, text: "一阵阵发冷或发热", factor: "躯体化" },
+      { id: 34, text: "因为感到害怕而避开某些东西、场合或活动", factor: "躯体化" },
+      { id: 35, text: "感到坐立不安心神不定", factor: "躯体化" },
+      { id: 36, text: "感到比平常容易紧张和着急", factor: "躯体化" },
+
+      // 强迫症状 (10题)
+      { id: 3, text: "头脑中有不必要的想法或字句盘旋", factor: "强迫症状" },
+      { id: 10, text: "担心自己的衣饰整齐及仪态的端正", factor: "强迫症状" },
+      { id: 28, text: "做事必须做得很慢以保证做得正确", factor: "强迫症状" },
+      { id: 38, text: "做事必须反复检查", factor: "强迫症状" },
+      { id: 45, text: "难以做出决定", factor: "强迫症状" },
+      { id: 46, text: "脑子变空了", factor: "强迫症状" },
+      { id: 47, text: "做事不能集中注意力", factor: "强迫症状" },
+      { id: 50, text: "反复想些无意义的事", factor: "强迫症状" },
+      { id: 51, text: "注意力不能集中", factor: "强迫症状" },
+      { id: 78, text: "感到自己的身体有严重问题", factor: "强迫症状" },
+
+      // 人际关系敏感 (9题)
+      { id: 6, text: "对旁人责备求全", factor: "人际关系敏感" },
+      { id: 21, text: "同异性相处时感到害羞不自在", factor: "人际关系敏感" },
+      { id: 26, text: "感到别人不理解您、不同情您", factor: "人际关系敏感" },
+      { id: 27, text: "感到人们对您不友好、不喜欢您", factor: "人际关系敏感" },
+      { id: 52, text: "感到有人在监视您、谈论您", factor: "人际关系敏感" },
+      { id: 53, text: "别人能控制您的思想", factor: "人际关系敏感" },
+      { id: 61, text: "感到对别人神经过敏", factor: "人际关系敏感" },
+      { id: 69, text: "感到在公共场合吃东西很不舒服", factor: "人际关系敏感" },
+      { id: 73, text: "感到别人想占您的便宜", factor: "人际关系敏感" },
+
+      // 抑郁 (13题)
+      { id: 14, text: "感到自己的精力下降，活动减慢", factor: "抑郁" },
+      { id: 15, text: "想结束自己的生命", factor: "抑郁" },
+      { id: 20, text: "容易哭泣", factor: "抑郁" },
+      { id: 22, text: "感到受骗，中了圈套或有人想抓住您", factor: "抑郁" },
+      { id: 24, text: "自己不能控制地大发脾气", factor: "抑郁" },
+      { id: 54, text: "想到死亡的事", factor: "抑郁" },
+      { id: 55, text: "感到大多数人都不可信任", factor: "抑郁" },
+      { id: 60, text: "感到熟悉的东西变成陌生或不像是真的", factor: "抑郁" },
+      { id: 64, text: "感到自己没有什么价值", factor: "抑郁" },
+      { id: 66, text: "感到事情做不完", factor: "抑郁" },
+      { id: 71, text: "感到自己的脑子有毛病", factor: "抑郁" },
+      { id: 79, text: "感到紧张或容易紧张", factor: "抑郁" },
+      { id: 90, text: "感到自己的存在没有意义", factor: "抑郁" },
+
+      // 焦虑 (10题)
+      { id: 11, text: "容易烦恼和激动", factor: "焦虑" },
+      { id: 17, text: "发抖", factor: "焦虑" },
+      { id: 23, text: "无缘无故地突然感到害怕", factor: "焦虑" },
+      { id: 39, text: "难以入睡", factor: "焦虑" },
+      { id: 40, text: "睡得不稳不深", factor: "焦虑" },
+      { id: 42, text: "感到害怕", factor: "焦虑" },
+      { id: 56, text: "感到坐立不安心神不定", factor: "焦虑" },
+      { id: 58, text: "感到要很快把事情做完", factor: "焦虑" },
+      { id: 62, text: "感到害怕", factor: "焦虑" },
+      { id: 74, text: "为一些有关性的想法而很苦恼", factor: "焦虑" },
+
+      // 敌对 (6题)
+      { id: 8, text: "责怪别人制造麻烦", factor: "敌对" },
+      { id: 18, text: "感到大多数人都不可信任", factor: "敌对" },
+      { id: 43, text: "有想打人或伤害他人的冲动", factor: "敌对" },
+      { id: 57, text: "有想摔坏或破坏东西的冲动", factor: "敌对" },
+      { id: 63, text: "有想打人或伤害他人的冲动", factor: "敌对" },
+      { id: 67, text: "有想摔坏或破坏东西的冲动", factor: "敌对" },
+
+      // 恐怖 (7题)
+      { id: 13, text: "害怕空旷的场所或街道", factor: "恐怖" },
+      { id: 25, text: "怕单独出门", factor: "恐怖" },
+      { id: 41, text: "有想伤害他人的冲动", factor: "恐怖" },
+      { id: 59, text: "感到对别人神经过敏", factor: "恐怖" },
+      { id: 65, text: "当别人看着您或谈论您时感到不自在", factor: "恐怖" },
+      { id: 70, text: "感到在公共场合吃东西很不舒服", factor: "恐怖" },
+      { id: 72, text: "感到任何事情都很困难", factor: "恐怖" },
+
+      // 偏执 (6题)
+      { id: 7, text: "感到别人能控制您的思想", factor: "偏执" },
+      { id: 19, text: "胃口不好", factor: "偏执" },
+      { id: 44, text: "醒得太早", factor: "偏执" },
+      { id: 68, text: "有一些不属于您自己的想法", factor: "偏执" },
+      { id: 75, text: "您认为应该因为自己的过错而受到惩罚", factor: "偏执" },
+      { id: 83, text: "感到自己的身体有严重问题", factor: "偏执" },
+
+      // 精神病性 (10题)
+      { id: 16, text: "听到旁人听不到的声音", factor: "精神病性" },
+      { id: 37, text: "一阵阵恐惧或惊恐", factor: "精神病性" },
+      { id: 48, text: "回忆往事感到很痛苦", factor: "精神病性" },
+      { id: 49, text: "感到要赶快把事情做完", factor: "精神病性" },
+      { id: 76, text: "感到自己的身体有严重问题", factor: "精神病性" },
+      { id: 77, text: "感到自己的身体有严重问题", factor: "精神病性" },
+      { id: 80, text: "感到熟悉的东西变得陌生或不像是真的", factor: "精神病性" },
+      { id: 81, text: "大叫或摔东西", factor: "精神病性" },
+      { id: 82, text: "害怕会在公共场合晕倒", factor: "精神病性" },
+      { id: 84, text: "为一些有关性的想法而很苦恼", factor: "精神病性" },
+
+      // 其他 (7题)
+      { id: 5, text: "对异性的兴趣减退", factor: "其他" },
+      { id: 9, text: "忘记性大", factor: "其他" },
+      { id: 85, text: "您认为应该因为自己的过错而受到惩罚", factor: "其他" },
+      { id: 86, text: "感到要很快把事情做完", factor: "其他" },
+      { id: 87, text: "感到自己的身体有严重问题", factor: "其他" },
+      { id: 88, text: "从未感到和其他人很亲近", factor: "其他" },
+      { id: 89, text: "感到自己有罪", factor: "其他" },
+    ];
+
+    // 因子信息 - 扩展了建议部分
+    const factors = {
+      躯体化: { 
+        description: "反映身体上的不适症状，如头痛、胸痛、腰痛等",
+        low: "您的躯体化症状较少，身体状况良好。继续保持健康的生活习惯，定期锻炼身体，保持充足睡眠。",
+        medium: "您有一些躯体不适感，可能与压力有关。建议适当放松，进行身体锻炼，学习压力管理技巧，如深呼吸和冥想。如果症状持续，建议咨询医生排除器质性问题。",
+        high: "您的躯体化症状较为明显，建议关注身体健康，及时就医排除器质性疾病。同时学习压力管理技巧，如渐进式肌肉放松、正念冥想等。如果症状严重影响生活，建议寻求心理治疗帮助。"
+      },
+      强迫症状: {
+        description: "反映强迫思维和行为，如不必要的想法盘旋、担心仪态等",
+        low: "您的强迫症状较少，思维和行为模式较为健康。继续保持理性思考，避免过度追求完美。",
+        medium: "您有一些强迫倾向，建议学习放松技巧，减少过度关注细节。尝试接受不完美，练习'足够好'原则。当强迫思维出现时，尝试转移注意力到其他活动上。",
+        high: "您的强迫症状较为明显，可能影响日常生活，建议寻求专业帮助。认知行为疗法对强迫症状有良好效果。同时，练习暴露与反应阻止技术，逐步减少强迫行为。"
+      },
+      人际关系敏感: { 
+        description: "反映人际交往中的不自在和自卑感",
+        low: "您的人际关系敏感度较低，社交能力良好。继续保持自信，积极参与社交活动。",
+        medium: "您在人际交往中有些敏感，建议增强自信，学习社交技巧。尝试参加小型社交活动，逐步扩大舒适区。练习积极的自我对话，减少自我批评。",
+        high: "您对人际关系较为敏感，可能影响社交功能，建议寻求心理支持。社交技能训练和自信心建立课程可能对您有帮助。同时，尝试认知重构，挑战负面自我评价。"
+      },
+      抑郁: {
+        description: "反映抑郁情绪和相关症状，如感到孤独、苦闷、想结束生命等",
+        low: "您的抑郁情绪较少，情绪状态较为稳定。继续保持积极的生活方式，培养兴趣爱好。",
+        medium: "您有一些抑郁情绪，建议多参与积极活动，保持社交联系。建立规律的生活作息，每天进行适度运动。如果情绪持续低落，可考虑咨询心理专家。",
+        high: "您的抑郁症状较为明显，建议及时寻求专业心理帮助。心理治疗和必要时的药物治疗可以有效缓解抑郁症状。同时，建立支持系统，与亲友保持联系，避免孤立。如有自杀念头，请立即寻求紧急帮助。"
+      },
+      焦虑: {
+        description: "反映焦虑情绪和相关症状，如神经过敏、无缘无故害怕等",
+        low: "您的焦虑情绪较少，情绪较为平稳。继续保持放松的心态，学习压力管理。",
+        medium: "您有一些焦虑情绪，建议学习放松技巧，保持规律作息。尝试深呼吸、渐进式肌肉放松等技巧。限制咖啡因摄入，确保充足睡眠。",
+        high: "您的焦虑症状较为明显，可能影响日常生活，建议寻求专业帮助。认知行为疗法对焦虑症有良好效果。同时，练习正念冥想，学习接受不确定性，减少回避行为。"
+      },
+      敌对: {
+        description: "反映敌对的思想、情感和行为，如责怪别人、大发脾气等",
+        low: "您的敌对情绪较少，情绪管理能力良好。继续保持平和心态，有效沟通。",
+        medium: "您有一些敌对情绪，建议学习情绪管理技巧，增强沟通能力。尝试在愤怒时暂停反应，使用'我感受'陈述表达需求。练习共情，理解他人视角。",
+        high: "您的敌对情绪较为明显，可能影响人际关系，建议寻求专业指导。愤怒管理课程和沟通技巧训练可能对您有帮助。学习识别愤怒触发点，提前采取应对策略。"
+      },
+      恐怖: { 
+        description: "反映恐怖症状，如害怕空旷场所、怕单独出门等",
+        low: "您的恐怖症状较少，安全感较强。继续保持积极面对恐惧的态度。",
+        medium: "您有一些恐惧情绪，建议逐步面对恐惧，增强自我安全感。尝试渐进式暴露疗法，从小恐惧开始逐步面对。学习放松技巧，在恐惧时使用。",
+        high: "您的恐怖症状较为明显，可能限制日常活动，建议寻求专业帮助。暴露疗法是治疗恐怖症的有效方法。在专业人士指导下，系统性地面对恐惧刺激，减少回避行为。"
+      },
+      偏执: {
+        description: "反映偏执性思维，如感到别人能控制您的思想、感到受骗等",
+        low: "您的偏执思维较少，信任感较强。继续保持开放心态，理性看待他人意图。",
+        medium: "您有一些偏执倾向，建议增强现实检验能力，保持开放心态。练习寻找证据支持或反驳您的怀疑。与信任的人讨论您的担忧，获取不同视角。",
+        high: "您的偏执思维较为明显，可能影响人际关系，建议寻求专业评估。认知疗法可以帮助挑战不合理的怀疑和信念。建立信任关系，逐步验证您的担忧是否基于事实。"
+      },
+      精神病性: { 
+        description: "反映精神病性症状，如听到旁人听不到的声音等",
+        low: "您的精神病性症状较少，现实检验能力良好。继续保持与现实保持联系的生活方式。",
+        medium: "您有一些不寻常的感知或思维，建议关注心理健康，必要时咨询专业人士。保持规律作息，避免物质滥用，确保充足睡眠。如果症状持续或加重，请及时就医。",
+        high: "您的精神病性症状较为明显，建议尽快寻求专业精神科评估。早期干预对精神病性症状的治疗至关重要。遵循专业治疗计划，建立支持系统，避免孤立。"
+      },
+      其他: {
+        description: "反映睡眠和饮食等方面的问题，如忘记性大、胃口不好等",
+        low: "您的其他症状较少，整体状况良好。继续保持健康的生活习惯。",
+        medium: "您在睡眠或饮食方面有一些困扰，建议调整生活习惯，保持规律作息。建立固定的睡眠时间，避免睡前使用电子设备。均衡饮食，适度运动。",
+        high: "您的其他症状较为明显，可能影响生活质量，建议寻求专业帮助。睡眠卫生教育和饮食调整可能对您有帮助。如果问题持续，咨询相关专科医生。"
+      },
+    };
+
+    // DOM元素
+    const welcomePage = document.getElementById("welcomePage");
+    const testPage = document.getElementById("testPage");
+    const resultPage = document.getElementById("resultPage");
+    const startTestBtn = document.getElementById("startTestBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const timer = document.getElementById("timer");
+    const totalScore = document.getElementById("totalScore");
+    const factorsContainer = document.getElementById("factorsContainer");
+    const suggestionText = document.getElementById("suggestionText");
+    const infoBtn = document.getElementById("infoBtn");
+    const infoModal = document.getElementById("infoModal");
+    const closeInfoBtn = document.getElementById("closeInfoBtn");
+    const questionCard = document.getElementById("questionCard");
+    const radarChart = document.getElementById("radarChart");
+    const radarChartContainer = document.getElementById("radarChartContainer");
+
+    // 测试状态
+    let currentQuestionIndex = 0;
+    let answers = {};
+    let startTime = null;
+    let timerInterval = null;
+    let totalTime = 0;
+    let isProcessing = false; // 防止重复提交
+
+    // 初始化选项并添加点击事件
+    function initOptions() {
+      optionsContainer.innerHTML = "";
+      const options = [
+        { value: 1, text: "没有", color: "from-green-400 to-green-500" },
+        { value: 2, text: "很轻", color: "from-blue-400 to-blue-500" },
+        { value: 3, text: "中等", color: "from-yellow-400 to-yellow-500" },
+        { value: 4, text: "偏重", color: "from-orange-400 to-orange-500" },
+        { value: 5, text: "严重", color: "from-red-400 to-red-500" },
+      ];
+
+      options.forEach((option) => {
+        const div = document.createElement("div");
+        div.className = "relative option-hover";
+        div.innerHTML = `
+          <input type="radio" id="option${option.value}" name="question" value="${option.value}" 
+                 class="peer sr-only" ${answers[questions[currentQuestionIndex].id] == option.value ? "checked" : ""}>
+          <label for="option${option.value}" 
+                 class="block w-full p-5 border rounded-xl cursor-pointer hover:bg-gray-50 
+                        peer-checked:border-primary peer-checked:bg-gradient-to-r ${option.color} peer-checked:text-white transition-all" style="border-color: #E2E8F0;">
+            <span class="font-medium">${option.text}</span>
+            <span class="absolute right-5 top-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-all">
+              <i class="fa fa-check-circle"></i>
+            </span>
+          </label>
+        `;
+        optionsContainer.appendChild(div);
+
+        // 为每个选项添加点击事件
+        const input = div.querySelector("input");
+        input.addEventListener("change", handleOptionSelect);
+      });
+    }
+
+    // 处理选项选择
+    function handleOptionSelect() {
+      if (isProcessing) return;
+      isProcessing = true;
+
+      // 添加强调动画
+      const selectedLabel = this.nextElementSibling;
+      selectedLabel.classList.add("option-selected");
+
+      // 保存答案
+      saveAnswer();
+
+      // 短暂延迟后跳转，让用户看到选择效果
+      setTimeout(() => {
+        if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+          // 显示淡出动画
+          questionCard.classList.add("animate-fadeOut");
+
+          // 动画结束后更新题目
+          setTimeout(() => {
+            currentQuestionIndex++;
+            updateQuestion();
+            // 移除淡出动画类，准备下次使用
+            questionCard.classList.remove("animate-fadeOut");
+            isProcessing = false;
+          }, 300);
+        } else {
+          // 完成测试，显示结果
+          finishTest();
+        }
+      }, 500);
+    }
+
+    // 更新当前题目
+    function updateQuestion() {
+      // 检查当前题目是否存在
+      if (!questions[currentQuestionIndex]) {
+        console.error("题目数据不存在", currentQuestionIndex);
+        alert("题目加载错误，请刷新页面重试");
+        return;
+      }
+
+      const question = questions[currentQuestionIndex];
+      // 使用总题数常量显示问题编号
+      questionNumber.textContent = `问题 ${currentQuestionIndex + 1}/${TOTAL_QUESTIONS}`;
+      questionText.textContent = question.text;
+
+      // 初始化选项
+      initOptions();
+
+      // 更新进度，使用总题数计算百分比
+      const progress = ((currentQuestionIndex + 1) / TOTAL_QUESTIONS) * 100;
+      progressBar.style.setProperty("--progress-width", `${progress}%`);
+      progressText.textContent = `${currentQuestionIndex + 1}/${TOTAL_QUESTIONS}`;
+
+      // 更新按钮状态
+      prevBtn.disabled = currentQuestionIndex === 0;
+    }
+
+    // 开始测试
+    function startTest() {
+      // 验证题目数量是否正确
+      if (questions.length !== TOTAL_QUESTIONS) {
+        console.error(`题目数量不正确: 实际${questions.length}题，应为${TOTAL_QUESTIONS}题`);
+      }
+
+      welcomePage.classList.add("hidden");
+      testPage.classList.remove("hidden");
+
+      currentQuestionIndex = 0;
+      answers = {};
+      updateQuestion();
+
+      // 开始计时
+      startTime = new Date();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+      
+      // 滚动到顶部
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 更新计时器
+    function updateTimer() {
+      const now = new Date();
+      totalTime = Math.floor((now - startTime) / 1000);
+      const minutes = Math.floor(totalTime / 60).toString().padStart(2, "0");
+      const seconds = (totalTime % 60).toString().padStart(2, "0");
+      timer.textContent = `${minutes}:${seconds}`;
+    }
+
+    // 上一题
+    function prevQuestion() {
+      if (currentQuestionIndex > 0 && !isProcessing) {
+        isProcessing = true;
+        // 显示淡出动画
+        questionCard.classList.add("animate-fadeOut");
+
+        setTimeout(() => {
+          currentQuestionIndex--;
+          updateQuestion();
+          questionCard.classList.remove("animate-fadeOut");
+          isProcessing = false;
+        }, 300);
+      }
+    }
+
+    // 保存答案
+    function saveAnswer() {
+      const selectedOption = document.querySelector('input[name="question"]:checked');
+      if (selectedOption) {
+        answers[questions[currentQuestionIndex].id] = parseInt(selectedOption.value);
+      }
+    }
+
+    // 完成测试，计算结果
+    function finishTest() {
+      // 停止计时器
+      clearInterval(timerInterval);
+
+      // 计算各因子得分
+      const factorScores = {};
+      const factorCounts = {};
+
+      // 初始化因子得分和计数
+      Object.keys(factors).forEach((factor) => {
+        factorScores[factor] = 0;
+        factorCounts[factor] = 0;
+      });
+
+      // 计算得分
+      questions.forEach((question) => {
+        if (answers[question.id]) {
+          factorScores[question.factor] += answers[question.id];
+          factorCounts[question.factor]++;
+        }
+      });
+
+      // 计算平均分
+      const factorAverages = {};
+      Object.keys(factorScores).forEach((factor) => {
+        factorAverages[factor] = factorCounts[factor] > 0 ? 
+          (factorScores[factor] / factorCounts[factor]).toFixed(1) : 0;
+      });
+
+      // 计算总分
+      let total = 0;
+      Object.values(factorScores).forEach((score) => {
+        total += score;
+      });
+
+      // 保存因子得分用于窗口大小变化时重新绘制雷达图
+      sessionStorage.setItem("lastFactorAverages", JSON.stringify(factorAverages));
+
+      // 显示结果
+      displayResults(total, factorAverages);
+
+      // 切换到结果页面
+      testPage.classList.add("hidden");
+      resultPage.classList.remove("hidden");
+      // 滚动到顶部
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 显示结果
+    function displayResults(totalScoreValue, factorAverages) {
+      // 显示总分
+      totalScore.textContent = totalScoreValue;
+
+      // 显示各因子得分
+      factorsContainer.innerHTML = "";
+
+      Object.keys(factorAverages).forEach((factor) => {
+        const score = parseFloat(factorAverages[factor]);
+        let colorClass = "from-green-400 to-green-500"; // 低
+        let level = "低";
+        let levelColor = "text-green-600";
+        
+        if (score > 2 && score <= 3) {
+          colorClass = "from-yellow-400 to-yellow-500"; // 中
+          level = "中";
+          levelColor = "text-yellow-600";
+        } else if (score > 3) {
+          colorClass = "from-red-400 to-red-500"; // 高
+          level = "高";
+          levelColor = "text-red-600";
+        }
+
+        const div = document.createElement("div");
+        div.className = "p-5 rounded-xl border";
+        div.style.backgroundColor = "#F7FAFC";
+        div.style.borderColor = "#E2E8F0";
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h4 class="font-semibold text-lg" style="color: var(--text-dark);">${factor}</h4>
+              <p class="text-sm mt-1" style="color: var(--text-light);">${factors[factor].description}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-2xl font-bold ${levelColor}">${score}</span>
+              <div class="text-sm font-medium ${levelColor}">${level}风险</div>
+            </div>
+          </div>
+          <div class="h-3 rounded-full overflow-hidden mb-2" style="background-color: #E2E8F0;">
+            <div class="h-full bg-gradient-to-r ${colorClass} rounded-full score-bar" 
+                 style="width: 0%" data-width="${(score / 5) * 100}%"></div>
+          </div>
+          <div class="flex justify-between text-xs mb-3" style="color: var(--text-light);">
+            <span>低</span>
+            <span>中</span>
+            <span>高</span>
+          </div>
+          <div class="text-sm p-3 rounded-lg border" style="background-color: white; border-color: #E2E8F0; color: var(--text-dark);">
+            <i class="fa fa-lightbulb-o mr-2" style="color: var(--primary);"></i>
+            <span>${getFactorSuggestion(factor, score)}</span>
+          </div>
+        `;
+        factorsContainer.appendChild(div);
+      });
+
+      // 延迟触发进度条动画
+      setTimeout(() => {
+        document.querySelectorAll('.score-bar').forEach(bar => {
+          bar.style.width = bar.getAttribute('data-width');
+        });
+      }, 100);
+
+      // 生成总体建议
+      generateSuggestion(factorAverages);
+
+      // 确保容器有正确尺寸后再绘制雷达图
+      setTimeout(() => {
+        drawRadarChart(factorAverages);
+      }, 100);
+    }
+
+    // 获取因子具体建议
+    function getFactorSuggestion(factor, score) {
+      if (score <= 2) return factors[factor].low;
+      if (score <= 3) return factors[factor].medium;
+      return factors[factor].high;
+    }
+
+    // 生成总体建议
+    function generateSuggestion(factorAverages) {
+      // 找出得分最高的因子
+      let maxFactor = "";
+      let maxScore = 0;
+
+      Object.keys(factorAverages).forEach((factor) => {
+        const score = parseFloat(factorAverages[factor]);
+        if (score > maxScore) {
+          maxScore = score;
+          maxFactor = factor;
+        }
+      });
+
+      // 根据最高得分因子生成建议
+      let suggestion = "";
+
+      if (maxScore <= 2) {
+        suggestion = "您的测试结果显示心理状态良好。建议保持现有的生活方式和心态，继续保持积极健康的生活态度。定期进行自我观察，保持心理健康的良好状态。";
+      } else if (maxScore <= 3) {
+        suggestion = `您在${maxFactor}方面有一些轻微的困扰。建议您尝试放松训练，适当运动，保持良好的作息，学习压力管理技巧。如果情况持续或加重，可考虑寻求专业帮助。`;
+      } else {
+        suggestion = `您在${maxFactor}方面存在较明显的困扰。建议您重视这些症状，及时寻求专业心理咨询师或医生的帮助，进行进一步的评估和干预。早期干预通常能带来更好的治疗效果。`;
+      }
+
+      suggestionText.textContent = suggestion;
+    }
+
+    // 绘制雷达图
+    function drawRadarChart(factorAverages) {
+      try {
+        // 清空容器
+        radarChart.innerHTML = "";
+
+        // 获取容器尺寸，确保有默认值
+        const containerWidth = radarChartContainer.clientWidth || 400;
+        const containerHeight = radarChartContainer.clientHeight || 320;
+        const width = containerWidth;
+        const height = containerHeight;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const radius = Math.min(width, height) / 2 - 40;
+
+        // 创建SVG元素
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        radarChart.appendChild(svg);
+
+        // 获取因子列表
+        const factorsList = Object.keys(factorAverages);
+        const factorCount = factorsList.length;
+        const angleStep = (2 * Math.PI) / factorCount;
+
+        // 绘制网格线
+        for (let i = 1; i <= 5; i++) {
+          const r = (radius / 5) * i;
+          const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          let points = "";
+
+          for (let j = 0; j < factorCount; j++) {
+            const angle = angleStep * j - Math.PI / 2;
+            const x = centerX + r * Math.cos(angle);
+            const y = centerY + r * Math.sin(angle);
+            points += `${x},${y} `;
+          }
+
+          polygon.setAttribute("points", points);
+          polygon.setAttribute("class", "radar-grid");
+          svg.appendChild(polygon);
+        }
+
+        // 绘制轴线
+        for (let j = 0; j < factorCount; j++) {
+          const angle = angleStep * j - Math.PI / 2;
+          const x = centerX + radius * Math.cos(angle);
+          const y = centerY + radius * Math.sin(angle);
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", centerX);
+          line.setAttribute("y1", centerY);
+          line.setAttribute("x2", x);
+          line.setAttribute("y2", y);
+          line.setAttribute("class", "radar-axis");
+          svg.appendChild(line);
+        }
+
+        // 绘制数据点和连接线
+        let dataPoints = "";
+
+        for (let j = 0; j < factorCount; j++) {
+          const factor = factorsList[j];
+          const score = parseFloat(factorAverages[factor]);
+          const r = (radius / 5) * score;
+          const angle = angleStep * j - Math.PI / 2;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+
+          dataPoints += `${x},${y} `;
+        }
+
+        // 绘制连接区域
+        const dataPolygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        dataPolygon.setAttribute("points", dataPoints);
+        dataPolygon.setAttribute("class", "radar-area");
+        svg.appendChild(dataPolygon);
+
+        // 绘制数据点和分数标签
+        for (let j = 0; j < factorCount; j++) {
+          const factor = factorsList[j];
+          const score = parseFloat(factorAverages[factor]);
+          const r = (radius / 5) * score;
+          const angle = angleStep * j - Math.PI / 2;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+
+          // 绘制数据点
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", x);
+          circle.setAttribute("cy", y);
+          circle.setAttribute("r", 4);
+          circle.setAttribute("class", "radar-point");
+          svg.appendChild(circle);
+
+          // 添加分数标签
+          const scoreLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          scoreLabel.setAttribute("x", x);
+          scoreLabel.setAttribute("y", y - 10);
+          scoreLabel.setAttribute("class", "radar-score");
+          scoreLabel.textContent = score.toFixed(1);
+          svg.appendChild(scoreLabel);
+
+          // 添加因子标签
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          const labelRadius = radius + 25; // 标签位置在雷达图外侧
+          const labelX = centerX + labelRadius * Math.cos(angle);
+          const labelY = centerY + labelRadius * Math.sin(angle);
+
+          label.setAttribute("x", labelX);
+          label.setAttribute("y", labelY);
+          label.setAttribute("class", "radar-label");
+          label.textContent = factor;
+          svg.appendChild(label);
+        }
+
+        console.log("雷达图绘制成功");
+      } catch (error) {
+        console.error("雷达图绘制失败:", error);
+        // 显示错误信息
+        radarChart.innerHTML = `
+          <div class="flex items-center justify-center h-full" style="color: var(--text-light);">
+            <i class="fa fa-exclamation-triangle mr-2"></i>
+            <span>图表加载失败，请刷新页面重试</span>
+          </div>
+        `;
+      }
+    }
+
+    // 重新测试
+    function restartTest() {
+      resultPage.classList.add("hidden");
+      welcomePage.classList.remove("hidden");
+      // 滚动到顶部
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 显示关于测试模态框
+    function showInfoModal() {
+      infoModal.classList.remove("hidden");
+      infoModal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    // 关闭关于测试模态框
+    function closeInfoModal() {
+      infoModal.classList.add("hidden");
+      infoModal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // 事件监听
+    startTestBtn.addEventListener("click", startTest);
+    prevBtn.addEventListener("click", prevQuestion);
+    restartBtn.addEventListener("click", restartTest);
+    infoBtn.addEventListener("click", showInfoModal);
+    closeInfoBtn.addEventListener("click", closeInfoModal);
+
+    // 点击模态框外部关闭
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) {
+        closeInfoModal();
+      }
+    });
+
+    // 键盘导航
+    document.addEventListener("keydown", (e) => {
+      if (testPage.classList.contains("hidden") || isProcessing) return;
+
+      if (e.key === "ArrowLeft") {
+        prevQuestion();
+      } else if (e.key >= "1" && e.key <= "5") {
+        // 数字键选择选项
+        const option = document.querySelector(`input[value="${e.key}"]`);
+        if (option && !option.checked) {
+          option.checked = true;
+          // 触发change事件
+          const event = new Event("change");
+          option.dispatchEvent(event);
+        }
+      }
+    });
+
+    // 窗口大小变化时重新绘制雷达图
+    window.addEventListener("resize", () => {
+      if (!resultPage.classList.contains("hidden")) {
+        // 重新计算因子得分并绘制雷达图
+        const factorAverages = JSON.parse(sessionStorage.getItem("lastFactorAverages"));
+        if (factorAverages) {
+          drawRadarChart(factorAverages);
+        }
+      }
+    });
+
+    // 滚动时改变导航栏样式
+    window.addEventListener("scroll", () => {
+      const header = document.querySelector("header");
+      if (window.scrollY > 10) {
+        header.classList.add("shadow-md");
+        header.classList.remove("shadow-sm");
+      } else {
+        header.classList.add("shadow-sm");
+        header.classList.remove("shadow-md");
+      }
+    });
+
+    // 初始化时检查题目数量
+    console.log(`初始化题目数量: ${questions.length}/${TOTAL_QUESTIONS}`);
+  </script>
+</body>
+</html>
